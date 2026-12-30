@@ -21,6 +21,14 @@ const banner = `/*!
  * Created on: ${date}
  */`;
 
+// dist不入库，类型标记随构建生成，保证UMD的.js在"type":"module"包中仍可被CJS require
+const distTypeMarker = {
+    name: 'dist-type-marker',
+    generateBundle(){
+        this.emitFile({type:'asset',fileName:'package.json',source:'{\n    "type": "commonjs"\n}\n'});
+    }
+};
+
 const commonPlugins = [
     resolve(),
     babel({
@@ -28,7 +36,8 @@ const commonPlugins = [
         exclude:'node_modules/**'
     }),
     css(),
-    terser()
+    terser(),
+    distTypeMarker
 ];
 
  export default [{
